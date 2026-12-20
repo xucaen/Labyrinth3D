@@ -54,9 +54,6 @@ albedo_color = Color(0, 0, 0, 1)
 material = SubResource("StandardMaterial3D_w2d4p")
 size = Vector3(0.5, 0.8, 0.1)
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_jgo2a"]
-radius = 50.0
-
 [node name="EnemyDroneY" type="CharacterBody3D" unique_id=430694375]
 script = ExtResource("1_1x1em")
 
@@ -106,7 +103,4 @@ mesh = SubResource("SphereMesh_1w4id")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15388894, -0.028720029, -1.255392e-09)
 mesh = SubResource("PrismMesh_b0qtq")
 
-[node name="Area3D" type="Area3D" parent="." unique_id=1748570266]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=335804547]
-shape = SubResource("SphereShape3D_jgo2a")
+[node name="RayCast3D" type="RayCast3D" parent="." unique_id=211504743]

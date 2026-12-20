@@ -18,3 +18,4 @@ current = true
 [node name="CanvasLayer" type="CanvasLayer" parent="Camera3D" unique_id=1248837567]
 
 [node name="ReticlePlayer" parent="Camera3D/CanvasLayer" unique_id=600418182 instance=ExtResource("2_onrkg")]
+pivot_offset_ratio = Vector2(0.5, 0.5)

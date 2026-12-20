@@ -57,9 +57,6 @@ emission_enabled = true
 emission = Color(0.3019608, 0, 0.16470589, 1)
 emission_energy_multiplier = 10.82
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_8qnfw"]
-radius = 50.0
-
 [node name="EnemyDroneX" type="CharacterBody3D" unique_id=984768922]
 script = ExtResource("1_xg12a")
 
@@ -124,7 +121,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13203895, 0)
 mesh = SubResource("CylinderMesh_kvwy1")
 surface_material_override/0 = SubResource("StandardMaterial3D_8qnfw")
 
-[node name="Area3D" type="Area3D" parent="." unique_id=2014733944]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=494516486]
-shape = SubResource("SphereShape3D_8qnfw")
+[node name="RayCast3D" type="RayCast3D" parent="." unique_id=1627662407]
