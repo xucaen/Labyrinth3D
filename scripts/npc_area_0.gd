@@ -2,13 +2,14 @@
 extends Area3D
 
 @export var drone_scene: PackedScene = preload("res://NPCs/enemy_droneX.tscn")
-@export var fleet_size: int = 100
+@export var fleet_size: int = 5
 @export var spacing: float = 5.0 
 @export var spawn_delay: float = 0.5 # Time in seconds between each drone (adjust as needed)
 
 @onready var home_marker: Marker3D = $Marker3D
 
 var fleet: Array = []
+var player: Node3D = null
 var spawn_index: int = 0
 var is_spawning: bool = false
 var spawn_timer: Timer
@@ -29,6 +30,7 @@ func _ready() -> void:
 func _on_player_entered(body):
 	if body.name == body_name:
 		print("Player has entered the drone zone!!!")
+		player = body
 		is_spawning = true
 		spawn_timer.start()
 		_spawn_next_drone()
@@ -36,6 +38,9 @@ func _on_player_entered(body):
 		
 
 func _spawn_next_drone():
+	if not is_spawning:
+		return
+		
 	if spawn_index >= fleet_size:
 		spawn_timer.stop()
 		is_spawning = false
@@ -46,8 +51,11 @@ func _spawn_next_drone():
 	get_parent().add_child(drone)
 	
 	# Initialize drone data
-	drone.global_position = home_marker.global_position
-	drone.current_state = drone.State.PATROL
+	var spawn_point = home_marker.global_position + Vector3(spawn_index * spacing, 0, 0)
+	drone.global_position = spawn_point
+	drone.home_point = spawn_point
+	drone.target = player
+	drone.current_state = drone.State.ATTACK
 	
 	
 	fleet.append(drone)

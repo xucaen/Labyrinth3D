@@ -9,7 +9,20 @@ extends CharacterBody3D
 
 @onready var muzzle: Marker3D = $BulletSpawn
 
+@export_group("Attack Run")
+@export var break_distance: float = 30.0 # How close before peeling off
+@export var extend_distance: float = 100.0 # How far before turning back
+@export var extend_time: float = 2.5 # Turn back anyway after this many seconds
+@export var turn_speed: float = 25.0 # Flying speed during the turn
+@export var turn_rate: float = 1.8 # Radians per second (lower = wider arc)
+@export var acceleration: float = 60.0
+
 # --- AI LOGIC ---
+enum Run { APPROACH, BREAK_AWAY, TURN }
+var run_phase: Run = Run.APPROACH
+var break_direction: Vector3 = Vector3.FORWARD
+var break_timer: float = 0.0
+var current_speed: float = 0.0
 enum State { ATTACK, PATROL }
 var current_state: State = State.PATROL
 
@@ -18,9 +31,6 @@ var home_point: Vector3 = Vector3.ZERO
 var patrol_angle: float = 0.0
 
 func _ready() -> void:
-	$Area3D.body_entered.connect(_on_body_entered)
-	$Area3D.body_exited.connect(_on_body_exited)
-	
 	home_point = global_position
 	patrol_angle = randf() * TAU # Randomize start phase so they don't sync up
 
@@ -35,45 +45,59 @@ func _physics_process(delta: float) -> void:
 
 # --- STATE BEHAVIORS ---
 
-func _on_body_entered(body):
-	if body.name == "Player":
-		target = body
-		current_state = State.ATTACK
-
-func _on_body_exited(body):
-	if body == target:
-		target = null
-		current_state = State.PATROL
-		
 func _process_attack(delta: float):
 	if not is_instance_valid(target):
 		current_state = State.PATROL
 		return
 
-	var dist = global_position.distance_to(target.global_position)
-	
-	# FIX 2: Disengage logic if player escapes
-	if dist > attack_range * 2.0:
-		target = null
-		current_state = State.PATROL
-		return
+	var to_target = target.global_position - global_position
+	var dist = to_target.length()
+	var forward = -global_transform.basis.z.normalized()
+	var wanted_speed = speed
 
-	_smooth_look_at(target.global_position, delta)
-	var dir_to_target = (target.global_position - global_position).normalized()
-	
-	# FIX 3: Steering/Inertia (Ship feel)
-	var desired_velocity = Vector3.ZERO
-	if dist > stop_distance:
-		desired_velocity = dir_to_target * speed
-	
-	velocity = velocity.lerp(desired_velocity, 5.0 * delta)
-	
+	match run_phase:
+		Run.APPROACH:
+			_steer_toward(to_target.normalized(), delta)
+			if dist < break_distance:
+				# Pick a random side to swerve past on
+				var side = global_transform.basis.x * [-1.0, 1.0].pick_random()
+				var lift = global_transform.basis.y * randf_range(-0.5, 0.5)
+				break_direction = (forward + side + lift).normalized()
+				break_timer = 0.0
+				run_phase = Run.BREAK_AWAY
+
+		Run.BREAK_AWAY:
+			# Quick swerve, then fly straight on past
+			_steer_toward(break_direction, delta * 2.0)
+			break_timer += delta
+			if dist > extend_distance or break_timer > extend_time:
+				run_phase = Run.TURN
+
+		Run.TURN:
+			wanted_speed = turn_speed
+			_steer_toward(to_target.normalized(), delta)
+			if forward.dot(to_target.normalized()) > 0.95:
+				run_phase = Run.APPROACH
+
+	# Always fly where the nose points, so turns become arcs
+	current_speed = move_toward(current_speed, wanted_speed, acceleration * delta)
+	velocity = -global_transform.basis.z.normalized() * current_speed
+
 	# Fire Logic check
-	if dist < attack_range:
-		var forward = -global_transform.basis.z
-		if forward.dot(dir_to_target) > 0.85:
+	if run_phase == Run.APPROACH and dist < attack_range:
+		if forward.dot(to_target.normalized()) > 0.85:
 			# _attempt_fire()
 			pass
+
+func _steer_toward(direction: Vector3, delta: float):
+	var forward = -global_transform.basis.z.normalized()
+	var angle = forward.angle_to(direction)
+	if angle < 0.001:
+		return
+	var axis = forward.cross(direction)
+	if axis.length_squared() < 0.000001:
+		axis = global_transform.basis.y # Target is directly behind
+	global_rotate(axis.normalized(), min(angle, turn_rate * delta))
 
 func _process_patrol(delta: float):
 	# FIX 1: Local Wander/Orbit
