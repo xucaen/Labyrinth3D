@@ -2,9 +2,9 @@
 extends Area3D
 
 @export var drone_scene: PackedScene = preload("res://NPCs/enemy_droneX.tscn")
-@export var fleet_size: int = 5
-@export var spacing: float = 5.0 
-@export var spawn_delay: float = 0.5 # Time in seconds between each drone (adjust as needed)
+@export var fleet_size: int = 15
+@export var spacing: float = 15.0 
+@export var spawn_delay: float = 1.5 # Time in seconds between each drone (adjust as needed)
 
 @onready var home_marker: Marker3D = $Marker3D
 

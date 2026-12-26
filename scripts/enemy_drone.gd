@@ -7,13 +7,15 @@ extends CharacterBody3D
 @export var attack_range: float = 80.0
 @export var stop_distance: float = 15.0
 
+@export var health: int = 1
+
 @onready var muzzle: Marker3D = $BulletSpawn
 
 @export_group("Attack Run")
 @export var break_distance: float = 30.0 # How close before peeling off
-@export var extend_distance: float = 100.0 # How far before turning back
-@export var extend_time: float = 2.5 # Turn back anyway after this many seconds
-@export var turn_speed: float = 25.0 # Flying speed during the turn
+@export var extend_distance: float = 200.0 # How far before turning back
+@export var extend_time: float = 60.0 # Turn back anyway after this many seconds
+@export var turn_speed: float = 15.0 # Flying speed during the turn
 @export var turn_rate: float = 1.8 # Radians per second (lower = wider arc)
 @export var acceleration: float = 60.0
 
@@ -120,3 +122,10 @@ func _smooth_look_at(target_pos: Vector3, delta: float):
 		return
 	var look_transform = global_transform.looking_at(target_pos, Vector3.UP)
 	global_transform.basis = global_transform.basis.slerp(look_transform.basis, rotation_speed * delta)
+
+func take_damage(amount: int) -> void:
+	health -= amount
+	print(name, " took ", amount, " damage, health now ", health)
+	if health <= 0:
+		queue_free()
+		

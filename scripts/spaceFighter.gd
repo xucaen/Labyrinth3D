@@ -185,7 +185,6 @@ func attempt_shot(muzzle: Marker3D) -> bool:
 	for i in range(POOL_SIZE):
 		var b = bullet_pool[pool_index]
 		pool_index = (pool_index + 1) % POOL_SIZE
-		
 		# If the bullet isn't active, we can use it
 		if not b.is_processing():
 			spawn_from_pool(b, muzzle)

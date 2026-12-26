@@ -19,9 +19,9 @@ height = 0.1
 transform = Transform3D(0.9999999, 0, 0, 0, -4.3711385e-08, 0.99999994, 0, -0.9999999, -4.3711385e-08, 0, 0, 0)
 script = ExtResource("1_10s0n")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=899409729]
+[node name="area3d" type="Area3D" parent="." unique_id=811641724]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1424112183]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="area3d" unique_id=1424112183]
 shape = SubResource("SphereShape3D_10s0n")
 
 [node name="fireball" type="MeshInstance3D" parent="." unique_id=1188653848]
