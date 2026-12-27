@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cur0h6gng3w66"]
 
+[ext_resource type="PackedScene" uid="uid://btc7vcxigsut7" path="res://NPCs/enemy_droneY.tscn" id="7_i5cko"]
 [ext_resource type="PackedScene" path="res://Generated.tscn" id="7_o4ynb"]
+[ext_resource type="PackedScene" uid="uid://csf7l5sjvrcsf" path="res://NPCs/enemy_droneZ.tscn" id="8_8hhg7"]
 [ext_resource type="Script" uid="uid://c23c5rfnmt1xy" path="res://scripts/npc_area_0.gd" id="8_rw1yl"]
 [ext_resource type="PackedScene" uid="uid://b7ugfxmnk7dw4" path="res://Vehicles/cycle_2.tscn" id="cycle"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://player.tscn" id="player"]
@@ -48,6 +50,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -507.37183, 0, 0)
 [node name="NPCArea_1" type="Area3D" parent="." unique_id=1572894923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -750, 100, 1299.0381)
 script = ExtResource("8_rw1yl")
+drone_scene = ExtResource("7_i5cko")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NPCArea_1" unique_id=961815288]
 shape = SubResource("SphereShape3D_i5cko")
@@ -58,6 +61,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.180176, 0, -573.0575)
 [node name="NPCArea_2" type="Area3D" parent="." unique_id=740527047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -750, 200, -1299.0381)
 script = ExtResource("8_rw1yl")
+drone_scene = ExtResource("8_8hhg7")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NPCArea_2" unique_id=1812938061]
 shape = SubResource("SphereShape3D_i5cko")
