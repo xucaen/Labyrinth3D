@@ -2,6 +2,7 @@
 extends CharacterBody3D
 
 @export_group("AI Stats")
+@export var explosion_scene: PackedScene
 @export var speed: float = 60.0
 @export var rotation_speed: float = 4.0
 @export var attack_range: float = 80.0
@@ -124,8 +125,18 @@ func _smooth_look_at(target_pos: Vector3, delta: float):
 	global_transform.basis = global_transform.basis.slerp(look_transform.basis, rotation_speed * delta)
 
 func take_damage(amount: int) -> void:
+	if health <= 0:
+		return # Already dead, so extra hits don't spawn extra explosions
+
 	health -= amount
 	print(name, " took ", amount, " damage, health now ", health)
 	if health <= 0:
-		queue_free()
+		_die()
+
+func _die() -> void:
+	if explosion_scene:
+		var explosion = explosion_scene.instantiate()
+		get_parent().add_child(explosion) # Not a child of the drone, or it gets freed too
+		explosion.global_position = global_position
+	queue_free()
 		

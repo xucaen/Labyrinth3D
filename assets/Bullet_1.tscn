@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dbh4np1inuwfm" path="res://scripts/bullet_1.gd" id="1_10s0n"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_10s0n"]
-radius = 0.05
+radius = 2.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10s0n"]
 emission_enabled = true

@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c83eu2re7g4x1"]
+
+[ext_resource type="Script" uid="uid://dr1wxpjijopcq" path="res://scripts/explosion.gd" id="1_okio5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74xbw"]
+transparency = 1
+albedo_color = Color(1, 0.21176471, 0, 1)
+emission_enabled = true
+emission = Color(0.6784314, 0.13333334, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_okio5"]
+
+[node name="Explosion" type="Node3D" unique_id=640104061]
+script = ExtResource("1_okio5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=248169446]
+material_override = SubResource("StandardMaterial3D_74xbw")
+mesh = SubResource("SphereMesh_okio5")

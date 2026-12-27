@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://csf7l5sjvrcsf"]
 
 [ext_resource type="Script" uid="uid://bg64fh4a4oyxn" path="res://scripts/enemy_drone.gd" id="1_ur6hy"]
+[ext_resource type="PackedScene" uid="uid://c83eu2re7g4x1" path="res://assets/Explosion.tscn" id="2_stoo6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o71ax"]
+size = Vector3(4, 4, 4)
 
 [sub_resource type="TorusMesh" id="TorusMesh_ur6hy"]
 
@@ -53,6 +55,7 @@ size = Vector3(0.3, 0.3, 0.03)
 
 [node name="EnemyDroneY" type="CharacterBody3D" unique_id=430694375]
 script = ExtResource("1_ur6hy")
+explosion_scene = ExtResource("2_stoo6")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1494631271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0051039457)
