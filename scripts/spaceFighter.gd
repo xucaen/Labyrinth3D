@@ -161,7 +161,7 @@ func _handle_flight_logic(delta: float) -> void:
 	
 	velocity = forward_dir * current_thrust_power
 	speed_progressbar.value = current_thrust_power
-	print("throttle: ", throttle_input, "  speed: ", current_thrust_power)
+	#print("throttle: ", throttle_input, "  speed: ", current_thrust_power)
 	# drag
 
 
@@ -230,17 +230,18 @@ func _on_area_3d_body_entered(body: Node3D) -> void:
 	if body.name == "Player":
 		player_ref = body as CharacterBody3D
 		can_enter = true
-		print("Press Space Bar to Enter") # Added print back
+		HUD.set_message("🎯Press Space Bar to Enter")
 
 func _on_area_3d_body_exited(body: Node3D) -> void:
 	if body == player_ref:
 		can_enter = false
+	HUD.clear_message()
 
 
 
 func fire_weapons() -> void:
 	if is_overheated:
-		print("Turrets Overheated!")
+		HUD.set_message("🚨Turrets Overheated!🔥")
 		return
 	# Try to fire from both muzzles
 	var shot_fired_r = attempt_shot(muzzle_r)

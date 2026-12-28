@@ -110,8 +110,10 @@ func _on_area_3d_body_entered(body: Node3D) -> void:
 	if body.name == "Player":
 		player_ref = body as CharacterBody3D
 		can_enter = true
-		print("Press Space Bar to Enter")
+		
+		HUD.set_message("🎯Press Space Bar to Enter")
 
 func _on_area_3d_body_exited(body: Node3D) -> void:
 	if body == player_ref:
 		can_enter = false
+	HUD.clear_message()

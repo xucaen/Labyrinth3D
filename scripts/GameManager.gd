@@ -36,7 +36,7 @@ func spawn_at_markers():
 			print("Successfully spawned ", entity_name, " at roof.")
 		else:
 			push_warning("Could not find ", entity_name, " or ", spawn_map[entity_name])
-
+	HUD.clear_message()
 
 
 
