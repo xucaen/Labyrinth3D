@@ -188,6 +188,7 @@ func attempt_shot(muzzle: Marker3D) -> bool:
 		# If the bullet isn't active, we can use it
 		if not b.is_processing():
 			spawn_from_pool(b, muzzle)
+			$AudioStreamPlayer2D.play()
 			return true
 	return false
 

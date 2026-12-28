@@ -138,5 +138,6 @@ func _die() -> void:
 		var explosion = explosion_scene.instantiate()
 		get_parent().add_child(explosion) # Not a child of the drone, or it gets freed too
 		explosion.global_position = global_position
+		
 	queue_free()
 		
