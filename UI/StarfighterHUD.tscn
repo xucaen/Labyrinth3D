@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://ckidqygfvcxyv"]
+
+[ext_resource type="Texture2D" uid="uid://bql0v345n3yyt" path="res://assets/images/reticle_FIGHTER_passive_01.png" id="1_3rww8"]
+[ext_resource type="Texture2D" uid="uid://dnqo8jwprbjaa" path="res://assets/images/reticle_FIGHTER_active_01.png" id="2_3mcv4"]
+[ext_resource type="Texture2D" uid="uid://can1ha5hq64em" path="res://assets/images/reticle_FIGHTER_tracking_01.png" id="3_maerb"]
+
+[node name="StarfighterHud" type="Control" unique_id=516036969]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fighter Reticle passive" type="TextureRect" parent="." unique_id=622375567]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_3rww8")
+
+[node name="Fighter Reticle active" type="TextureRect" parent="." unique_id=1572366881]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_3mcv4")
+
+[node name="Fighter Reticle tracking" type="TextureRect" parent="." unique_id=828006845]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("3_maerb")

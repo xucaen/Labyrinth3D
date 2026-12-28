@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Generated.tscn" id="7_o4ynb"]
 [ext_resource type="PackedScene" uid="uid://csf7l5sjvrcsf" path="res://NPCs/enemy_droneZ.tscn" id="8_8hhg7"]
 [ext_resource type="Script" uid="uid://c23c5rfnmt1xy" path="res://scripts/npc_area_0.gd" id="8_rw1yl"]
+[ext_resource type="PackedScene" uid="uid://c1difdiqrfh80" path="res://UI/BaseHUD.tscn" id="10_rw1yl"]
 [ext_resource type="PackedScene" uid="uid://b7ugfxmnk7dw4" path="res://Vehicles/cycle_2.tscn" id="cycle"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://player.tscn" id="player"]
 [ext_resource type="PackedScene" uid="uid://b5apd6oar6d1t" path="res://Vehicles/propeller_pack_2.tscn" id="prop_pack"]
@@ -70,6 +71,10 @@ shape = SubResource("SphereShape3D_i5cko")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.180176, 0, 446.53137)
 
 [node name="Generated" parent="." unique_id=1346535738 instance=ExtResource("7_o4ynb")]
+
+[node name="BaseHUD" type="CanvasLayer" parent="." unique_id=1875243260]
+
+[node name="Main Control" parent="BaseHUD" unique_id=1774365999 instance=ExtResource("10_rw1yl")]
 
 [connection signal="body_entered" from="NPCArea_0" to="NPCArea_0" method="_on_player_entered"]
 [connection signal="body_exited" from="NPCArea_0" to="NPCArea_0" method="_on_player_exited"]

@@ -13,7 +13,7 @@ var player: Node3D = null
 var spawn_index: int = 0
 var is_spawning: bool = false
 var spawn_timer: Timer
-var body_name: String = "SpaceFighter"
+var space_fighter_name: String = "SpaceFighter"
 
 
 func _ready() -> void:
@@ -28,10 +28,11 @@ func _ready() -> void:
 	add_child(spawn_timer)
 
 func _on_player_entered(body):
-	if body.name == body_name:
+	if body.name == space_fighter_name:
 		print("Player has entered the drone zone!!!")
 		player = body
 		is_spawning = true
+		player.Targets = fleet
 		spawn_timer.start()
 		_spawn_next_drone()
 
@@ -62,7 +63,7 @@ func _spawn_next_drone():
 	spawn_index += 1
 
 func _on_player_exited(body):
-	if body.name == body_name:
+	if body.name == space_fighter_name:
 		# 1. Stop the staggered spawn timer if it's still running
 		spawn_timer.stop()
 		is_spawning = false

@@ -34,6 +34,12 @@ ui_accept={
 ]
 }
 
+[layer_names]
+
+3d_physics/layer_1="player"
+3d_physics/layer_2="environment"
+3d_physics/layer_3="enemies"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

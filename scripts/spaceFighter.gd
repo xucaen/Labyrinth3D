@@ -1,7 +1,7 @@
 # res://scripts/spaceFighter.gd
 extends CharacterBody3D
 
-@export_group("Flight Stats")
+@export_group("My Stuff")
 @export var max_thrust: float = 1200.0
 @export var acceleration: float = 80.0
 @export var friction_drag: float = 2.0
@@ -20,8 +20,16 @@ var can_enter: bool = false
 # --- NODES ---
 
 @onready var ship_camera: Camera3D = $Fusalage/FighterCam
-@onready var starfighter_reticle = $Fusalage/FighterCam/ReticleSpaceFighter
-
+# --- UI / HUD ---
+const FIGHTER_HUD_SCENE = preload("res://UI/StarfighterHUD.tscn") # Update with your actual path
+var active_hud: Control = null
+@onready var enemy_ray: RayCast3D = $Fusalage/FighterCam/EnemyRayCast3D
+var target_enemy: Node3D = null
+var reticle_passive: TextureRect = null
+var reticle_active: TextureRect = null
+var reticle_tracking: TextureRect = null
+	
+	
 # --- WEAPONS ---
 const BULLET_SCENE = preload("res://assets/Bullet_1.tscn")
 @onready var muzzle_r: Marker3D = $Fusalage/Turrets/turret_R/meshCyl/BulletSpawn
@@ -35,7 +43,11 @@ var bullet_pool: Array[Node3D] = []
 var pool_index: int = 0
 var is_overheated: bool = false
 
+var Targets: Array = [] # Set by npc_area_0._on_player_entered()
+
+
 func _ready() -> void:
+
 	# Create the bullets ahead of time
 	for i in range(POOL_SIZE):
 		var b = BULLET_SCENE.instantiate()
@@ -56,6 +68,29 @@ func _physics_process(delta: float) -> void:
 	_handle_flight_logic(delta)
 	_check_for_exit()
 	move_and_slide()
+	check_for_targets()
+	
+	
+	
+func check_for_targets() -> void:
+	if enemy_ray:
+		if enemy_ray.is_colliding():
+			reticle_active.visible = true
+			reticle_passive.visible = false
+		else:
+			reticle_active.visible = false
+			reticle_passive.visible = true
+	
+	##TODO loop over targets and if any are closer that z=-900 put a box around it.
+	for drone in Targets:
+		if not is_instance_valid(drone):
+			continue
+		var local_z: float = to_local(drone.global_position).z
+		if local_z <= -10.0 and local_z >= -900.0:
+			# drone is within -900 to -10 in front of the spacefighter
+			var screen_pos: Vector2 = ship_camera.unproject_position(drone.global_position)
+			reticle_tracking.position = screen_pos - reticle_tracking.size * 0.5
+			reticle_tracking.visible = true
 
 func _handle_flight_logic(delta: float) -> void:
 	# --- INPUT ---
@@ -137,13 +172,29 @@ func enter_ship() -> void:
 	player_ref.visible = false
 	player_ref.process_mode = Node.PROCESS_MODE_DISABLED
 	ship_camera.make_current()
-	starfighter_reticle.show()
-
+		# Find the socket in the active scene tree and attach the HUD
+	var hud_socket = get_tree().root.find_child("Vehicle HUD Socket", true, false)
+	if hud_socket:
+		active_hud = FIGHTER_HUD_SCENE.instantiate()
+		hud_socket.add_child(active_hud)
+		reticle_passive = active_hud.get_node_or_null("Fighter Reticle passive") as TextureRect
+		reticle_active = active_hud.get_node_or_null("Fighter Reticle active") as TextureRect
+		reticle_tracking =	active_hud.get_node_or_null("Fighter Reticle tracking") as TextureRect
+		
+		
 func exit_ship() -> void:
 	is_occupied = false
 	player_ref.visible = true
 	player_ref.process_mode = Node.PROCESS_MODE_INHERIT
-	
+
+# Remove the starfighter HUD when leaving the ship
+	if is_instance_valid(active_hud):
+		active_hud.queue_free()
+		active_hud = null
+	reticle_passive = null
+	reticle_active = null
+
+
 	# THE FIX: Tell the ship to look for the player again
 	$Area3D.monitoring = false
 	$Area3D.monitoring = true
@@ -154,7 +205,6 @@ func exit_ship() -> void:
 	if p_cam:
 		p_cam.make_current()
 	
-	starfighter_reticle.hide()
 
 func _on_area_3d_body_entered(body: Node3D) -> void:
 	if body.name == "Player":
