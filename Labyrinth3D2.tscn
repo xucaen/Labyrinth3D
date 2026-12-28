@@ -30,6 +30,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.666668, 109, 17.5)
 
 [node name="Player" parent="." unique_id=709515662 instance=ExtResource("player")]
 
+[node name="RemoteTransform3D" parent="Player" index="2" unique_id=1382875693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, 0)
+remote_path = NodePath("../../BaseHUD/Main Control/Minimap Box/Minimap View/Minimap Subviewport/Camera3D")
+update_rotation = false
+update_scale = false
+
 [node name="Cycle" parent="." unique_id=606442150 instance=ExtResource("cycle")]
 
 [node name="SpaceFighter" parent="." unique_id=1163015424 instance=ExtResource("space_fighter")]
@@ -76,9 +82,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.180176, 0, 446.53137)
 
 [node name="Main Control" parent="BaseHUD" unique_id=1774365999 instance=ExtResource("10_rw1yl")]
 
+[node name="Camera3D" parent="BaseHUD/Main Control/Minimap Box/Minimap View/Minimap Subviewport" parent_id_path=PackedInt32Array(1774365999, 686310885) index="0" unique_id=1609963145]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 90, 0)
+
 [connection signal="body_entered" from="NPCArea_0" to="NPCArea_0" method="_on_player_entered"]
 [connection signal="body_exited" from="NPCArea_0" to="NPCArea_0" method="_on_player_exited"]
 [connection signal="body_entered" from="NPCArea_1" to="NPCArea_1" method="_on_player_entered"]
 [connection signal="body_exited" from="NPCArea_1" to="NPCArea_1" method="_on_player_exited"]
 [connection signal="body_entered" from="NPCArea_2" to="NPCArea_2" method="_on_player_entered"]
 [connection signal="body_exited" from="NPCArea_2" to="NPCArea_2" method="_on_player_exited"]
+
+[editable path="Player"]
+[editable path="BaseHUD/Main Control"]

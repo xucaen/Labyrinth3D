@@ -74,9 +74,12 @@ func _physics_process(delta: float) -> void:
 	_check_for_exit()
 	check_for_targets()
 	move_and_slide()	
+	player_ref.global_position = global_position
 	
 	
 func check_for_targets() -> void:
+	if not is_occupied:      # new
+		return 
 	if enemy_ray:
 		if enemy_ray.is_colliding():
 			reticle_active.visible = true
@@ -207,20 +210,21 @@ func exit_ship() -> void:
 	player_ref.visible = true
 	player_ref.process_mode = Node.PROCESS_MODE_INHERIT
 
-# Remove the starfighter HUD when leaving the ship
+	# Remove the starfighter HUD when leaving the ship
 	if is_instance_valid(active_hud):
 		active_hud.queue_free()
 		active_hud = null
 	reticle_passive = null
 	reticle_active = null
+	reticles.clear()
 
 
 	# THE FIX: Tell the ship to look for the player again
 	$Area3D.monitoring = false
 	$Area3D.monitoring = true
-	
+	# Put the player beside the ship
 	player_ref.global_position = global_position + (global_transform.basis.x * -3.0)
-	
+
 	var p_cam = player_ref.find_child("Camera3D")
 	if p_cam:
 		p_cam.make_current()

@@ -25,3 +25,10 @@ static func set_message(text: String) -> void:
 
 static func clear_message() -> void:
 	HUD.set_message("")
+
+
+	
+	
+	
+	
+	

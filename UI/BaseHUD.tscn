@@ -35,18 +35,20 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -40.0
-offset_bottom = 40.0
+offset_left = -200.0
+offset_bottom = 200.0
 grow_horizontal = 0
 
 [node name="Minimap View" type="SubViewportContainer" parent="Minimap Box" unique_id=315653059]
 layout_mode = 2
 stretch = true
 
-[node name="Minimap Camera" type="SubViewport" parent="Minimap Box/Minimap View" unique_id=686310885]
+[node name="Minimap Subviewport" type="SubViewport" parent="Minimap Box/Minimap View" unique_id=686310885]
 handle_input_locally = false
-size = Vector2i(40, 40)
+size = Vector2i(200, 200)
 render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="Minimap Box/Minimap View/Minimap Subviewport" unique_id=1609963145]
 
 [node name="Vehicle HUD Socket" type="Control" parent="." unique_id=1037528807]
 layout_mode = 1
