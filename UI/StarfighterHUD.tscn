@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://dnqo8jwprbjaa" path="res://assets/images/reticle_FIGHTER_active_01.png" id="2_3mcv4"]
 [ext_resource type="Texture2D" uid="uid://can1ha5hq64em" path="res://assets/images/reticle_FIGHTER_tracking_01.png" id="3_maerb"]
 
+[sub_resource type="Theme" id="Theme_maerb"]
+
 [node name="StarfighterHud" type="Control" unique_id=516036969]
 layout_mode = 3
 anchors_preset = 15
@@ -49,3 +51,53 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 texture = ExtResource("3_maerb")
+
+[node name="Speed ProgressBar" type="ProgressBar" parent="." unique_id=842563665]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -587.0
+offset_top = -27.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_maerb")
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+max_value = 3000.0
+allow_greater = true
+
+[node name="Label" type="Label" parent="Speed ProgressBar" unique_id=721365604]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 1.0
+offset_right = 63.0
+offset_bottom = 24.0
+text = "Speed"
+
+[node name="Speed ProgressBar2" type="ProgressBar" parent="." unique_id=328209029]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -587.0
+offset_top = -27.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_maerb")
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+max_value = 750.0
+allow_greater = true
+
+[node name="Label" type="Label" parent="Speed ProgressBar2" unique_id=1745205876]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 1.0
+offset_right = 63.0
+offset_bottom = 24.0
+text = "Speed"

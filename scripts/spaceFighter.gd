@@ -2,14 +2,19 @@
 extends CharacterBody3D
 
 @export_group("My Stuff")
-@export var max_thrust: float = 1200.0
-@export var acceleration: float = 80.0
-@export var friction_drag: float = 2.0
+
+@export var acceleration: float = 40.0
 @export var gravity: float = 9.8
+# --- SETTINGS ---
+@export var max_speed: float = 200.0
+@export var drag: float = 50.0
+@export var roll_speed: float = 2.0
+
+var max_roll = deg_to_rad(30.0)
+var max_pitch = deg_to_rad(89.0)
 
 @export_group("Rotation")
 @export var turn_speed: float = 2.5
-@export var pitch_speed: float = 2.0
 
 # --- INTERACTION VARIABLES ---
 var current_thrust_power: float = 0.0
@@ -24,10 +29,10 @@ var can_enter: bool = false
 const FIGHTER_HUD_SCENE = preload("res://UI/StarfighterHUD.tscn") # Update with your actual path
 var active_hud: Control = null
 @onready var enemy_ray: RayCast3D = $Fusalage/FighterCam/EnemyRayCast3D
-var target_enemy: Node3D = null
 var reticle_passive: TextureRect = null
 var reticle_active: TextureRect = null
 var reticle_tracking: TextureRect = null
+var speed_progressbar: ProgressBar = null
 	
 	
 # --- WEAPONS ---
@@ -44,7 +49,7 @@ var pool_index: int = 0
 var is_overheated: bool = false
 
 var Targets: Array = [] # Set by npc_area_0._on_player_entered()
-
+var reticles: Array = []
 
 func _ready() -> void:
 
@@ -67,9 +72,8 @@ func _physics_process(delta: float) -> void:
 
 	_handle_flight_logic(delta)
 	_check_for_exit()
-	move_and_slide()
 	check_for_targets()
-	
+	move_and_slide()	
 	
 	
 func check_for_targets() -> void:
@@ -82,19 +86,36 @@ func check_for_targets() -> void:
 			reticle_passive.visible = true
 	
 	##TODO loop over targets and if any are closer that z=-900 put a box around it.
+	var used := 0
 	for drone in Targets:
 		if not is_instance_valid(drone):
 			continue
 		var local_z: float = to_local(drone.global_position).z
 		if local_z <= -10.0 and local_z >= -900.0:
 			# drone is within -900 to -10 in front of the spacefighter
+					
+			if used >= reticles.size():
+				var copy = reticle_tracking.duplicate()
+				reticle_tracking.get_parent().add_child(copy)
+				reticles.append(copy)
+				
+				
+			var reticle = reticles[used]
 			var screen_pos: Vector2 = ship_camera.unproject_position(drone.global_position)
-			reticle_tracking.position = screen_pos - reticle_tracking.size * 0.5
-			reticle_tracking.visible = true
+			reticle.position = screen_pos - reticle_tracking.size * 0.5
+			reticle.visible = true
+			used += 1
+			# hide any boxes not needed this frame
+	for i in range(used, reticles.size()):
+		reticles[i].visible = false
+
+
 
 func _handle_flight_logic(delta: float) -> void:
 	# --- INPUT ---
 	var throttle_input = -Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	
+	
 	var pitch_input = Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
 	var yaw_input   = -Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
 
@@ -108,14 +129,7 @@ func _handle_flight_logic(delta: float) -> void:
 	if abs(yaw_input) < deadzone: yaw_input = 0.0
 	if abs(throttle_input) < deadzone: throttle_input = 0.0
 
-	# --- SETTINGS ---
-	var max_speed = 3000.0
-	var drag = 5.0
-	var roll_speed = 2.0
-
-	var max_roll = deg_to_rad(30.0)
-	var max_pitch = deg_to_rad(89.0)
-
+	
 	# =========================================================
 	# 1. YAW (free turn, accumulative like real arcade flight)
 	# =========================================================
@@ -137,14 +151,19 @@ func _handle_flight_logic(delta: float) -> void:
 	# 4. FORWARD MOVEMENT
 	# =========================================================
 	var forward_dir = -transform.basis.z
-	velocity += forward_dir * throttle_input * acceleration * delta
+	if throttle_input == 0.0:
+		current_thrust_power = move_toward(current_thrust_power, 0.0, 32.0 * delta)
+	else:
+		current_thrust_power += throttle_input * acceleration * delta
+		
+	current_thrust_power = clamp(current_thrust_power, 0.0, max_speed)
 
+	
+	velocity = forward_dir * current_thrust_power
+	speed_progressbar.value = current_thrust_power
+	print("throttle: ", throttle_input, "  speed: ", current_thrust_power)
 	# drag
-	velocity = velocity.lerp(Vector3.ZERO, drag * delta)
 
-	# clamp speed
-	if velocity.length() > max_speed:
-		velocity = velocity.normalized() * max_speed
 
 	# =========================================================
 	# WEAPONS
@@ -156,7 +175,6 @@ func _handle_flight_logic(delta: float) -> void:
 		fire_weapons()
 		time_since_last_shot = 0.0
 
-	move_and_slide()
 
 
 func _check_for_entry() -> void:
@@ -180,6 +198,8 @@ func enter_ship() -> void:
 		reticle_passive = active_hud.get_node_or_null("Fighter Reticle passive") as TextureRect
 		reticle_active = active_hud.get_node_or_null("Fighter Reticle active") as TextureRect
 		reticle_tracking =	active_hud.get_node_or_null("Fighter Reticle tracking") as TextureRect
+		speed_progressbar = active_hud.get_node_or_null("Speed ProgressBar") as ProgressBar
+		speed_progressbar.max_value = max_speed
 		
 		
 func exit_ship() -> void:
