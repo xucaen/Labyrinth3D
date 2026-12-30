@@ -39,4 +39,3 @@ func despawn():
 	print(name, " fired from ", start_position, " ended at ", global_position)
 	visible = false
 	set_process(false) # This "frees" it up for the ship's list check
-	global_position = Vector3(0, -100, 0) # Move it out of view just in case

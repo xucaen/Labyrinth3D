@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b5apd6oar6d1t"]
 
 [ext_resource type="Script" uid="uid://dvj1laomyiqyi" path="res://scripts/propeller_pack_2.gd" id="1_rj6e5"]
+[ext_resource type="AudioStream" uid="uid://dkso0xuqnpc7r" path="res://sounds/grenade_1.wav" id="2_id3v5"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Orange"]
 albedo_color = Color(1, 0, 0, 1)
@@ -40,6 +41,11 @@ roughness = 0.8
 [sub_resource type="BoxMesh" id="BoxMesh_cdaj7"]
 material = SubResource("StandardMaterial3D_Carbon")
 size = Vector3(0.1, 0.01, 3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rj6e5"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wriwe"]
 size = Vector3(1, 1.5, 0.5)
@@ -81,6 +87,15 @@ mesh = SubResource("BoxMesh_cdaj7")
 [node name="Camera3D" type="Camera3D" parent="wearablePack" unique_id=1551232891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46518934, -0.1570397)
 
+[node name="gunnode" type="Node3D" parent="wearablePack" unique_id=933128442]
+
+[node name="gunMesh" type="MeshInstance3D" parent="wearablePack/gunnode" unique_id=868994431]
+transform = Transform3D(1, 0, 0, 0, 0.7054882, 0.70872164, 0, -0.70872164, 0.7054882, 0.16331527, 0.26100916, 0.069153965)
+mesh = SubResource("CylinderMesh_rj6e5")
+
+[node name="gunMark" type="Marker3D" parent="wearablePack/gunnode/gunMesh" unique_id=587939288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22201961, 0.003943652)
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1045105766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5551357, 0)
 shape = SubResource("BoxShape3D_wriwe")
@@ -90,6 +105,9 @@ shape = SubResource("BoxShape3D_wriwe")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=392693820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0171026, 0)
 shape = SubResource("SphereShape3D_rj6e5")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=862431074]
+stream = ExtResource("2_id3v5")
 
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
 [connection signal="body_exited" from="Area3D" to="." method="_on_area_3d_body_exited"]

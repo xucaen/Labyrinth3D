@@ -212,7 +212,7 @@ func enter_ship() -> void:
 	player_ref.process_mode = Node.PROCESS_MODE_DISABLED
 	ship_camera.make_current()
 		# Find the socket in the active scene tree and attach the HUD
-	var hud_socket = get_tree().root.find_child("Vehicle HUD Socket", true, false)
+	var hud_socket = HUD._get_node("Vehicle HUD Socket")
 	if hud_socket:
 		active_hud = FIGHTER_HUD_SCENE.instantiate()
 		hud_socket.add_child(active_hud)
@@ -235,6 +235,8 @@ func exit_ship() -> void:
 		active_hud = null
 	reticle_passive = null
 	reticle_active = null
+	reticle_tracking = null
+	speed_progressbar = null
 	reticles.clear()
 	fdai_pivot = null
 
