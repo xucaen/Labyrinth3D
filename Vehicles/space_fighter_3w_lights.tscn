@@ -327,10 +327,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 mesh = SubResource("CylinderMesh_b4uhb")
 surface_material_override/0 = SubResource("StandardMaterial3D_2x2ts")
 
-[node name="FighterCam" type="Camera3D" parent="Fusalage" unique_id=183949554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20238125, -6.2757564)
+[node name="CamYaw" type="Node3D" parent="Fusalage" unique_id=1996268713]
 
-[node name="EnemyRayCast3D" type="RayCast3D" parent="Fusalage/FighterCam" unique_id=1039380810]
+[node name="CamPitch" type="Node3D" parent="Fusalage/CamYaw" unique_id=1682445478]
+
+[node name="FighterCam" type="Camera3D" parent="Fusalage/CamYaw/CamPitch" unique_id=183949554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20238125, -6.2757564)
+cull_mask = 524287
+
+[node name="EnemyRayCast3D" type="RayCast3D" parent="Fusalage/CamYaw/CamPitch/FighterCam" unique_id=1039380810]
 target_position = Vector3(0, 0, -900)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=589847596]

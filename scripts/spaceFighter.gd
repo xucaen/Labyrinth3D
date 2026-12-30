@@ -7,8 +7,9 @@ extends CharacterBody3D
 @export var gravity: float = 9.8
 # --- SETTINGS ---
 @export var max_speed: float = 200.0
-@export var drag: float = 50.0
+@export var drag: float = 5.0
 @export var roll_speed: float = 2.0
+@export var look_sensitivity: float = 0.05
 
 var max_roll = deg_to_rad(30.0)
 var max_pitch = deg_to_rad(89.0)
@@ -24,16 +25,16 @@ var can_enter: bool = false
 
 # --- NODES ---
 
-@onready var ship_camera: Camera3D = $Fusalage/FighterCam
+@onready var ship_camera: Camera3D = $Fusalage/CamYaw/CamPitch/FighterCam
 # --- UI / HUD ---
 const FIGHTER_HUD_SCENE = preload("res://UI/StarfighterHUD.tscn") # Update with your actual path
 var active_hud: Control = null
-@onready var enemy_ray: RayCast3D = $Fusalage/FighterCam/EnemyRayCast3D
+@onready var enemy_ray: RayCast3D = $Fusalage/CamYaw/CamPitch/FighterCam/EnemyRayCast3D
 var reticle_passive: TextureRect = null
 var reticle_active: TextureRect = null
 var reticle_tracking: TextureRect = null
 var speed_progressbar: ProgressBar = null
-	
+var fdai_pivot: Node3D = null
 	
 # --- WEAPONS ---
 const BULLET_SCENE = preload("res://assets/Bullet_1.tscn")
@@ -71,6 +72,10 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_handle_flight_logic(delta)
+	_handle_look_left_right(delta)
+	_handle_look_up_down(delta)
+	if fdai_pivot:
+		fdai_pivot.basis = global_basis
 	_check_for_exit()
 	check_for_targets()
 	move_and_slide()	
@@ -116,7 +121,7 @@ func check_for_targets() -> void:
 
 func _handle_flight_logic(delta: float) -> void:
 	# --- INPUT ---
-	var throttle_input = -Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var throttle_input = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
 	
 	
 	var pitch_input = Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
@@ -153,19 +158,16 @@ func _handle_flight_logic(delta: float) -> void:
 	# =========================================================
 	# 4. FORWARD MOVEMENT
 	# =========================================================
-	var forward_dir = -transform.basis.z
-	if throttle_input == 0.0:
-		current_thrust_power = move_toward(current_thrust_power, 0.0, 32.0 * delta)
-	else:
-		current_thrust_power += throttle_input * acceleration * delta
-		
-	current_thrust_power = clamp(current_thrust_power, 0.0, max_speed)
-
 	
-	velocity = forward_dir * current_thrust_power
-	speed_progressbar.value = current_thrust_power
+	var forward_dir = -transform.basis.z
+	velocity += forward_dir * throttle_input * acceleration * delta
+	velocity = velocity.move_toward(Vector3.ZERO, drag * delta)
+	velocity = velocity.limit_length(max_speed)
+
+	current_thrust_power = velocity.length()
+	speed_progressbar.value = current_thrust_power	
 	#print("throttle: ", throttle_input, "  speed: ", current_thrust_power)
-	# drag
+
 
 
 	# =========================================================
@@ -173,8 +175,8 @@ func _handle_flight_logic(delta: float) -> void:
 	# =========================================================
 	time_since_last_shot += delta
 
-	var rt_trigger = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
-	if rt_trigger > 0.5 and time_since_last_shot >= fire_cooldown:
+	var fire_button = Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+	if fire_button and time_since_last_shot >= fire_cooldown:
 		fire_weapons()
 		time_since_last_shot = 0.0
 
@@ -188,6 +190,22 @@ func _check_for_exit() -> void:
 	if Input.is_action_just_pressed("ui_accept"):
 		exit_ship()
 
+func _handle_look_left_right(delta: float) -> void:
+	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var yaw_pivot := $Fusalage/CamYaw as Node3D
+	if abs(look_x) > 0.1:
+		yaw_pivot.rotation.y -= look_x * look_sensitivity
+	else:
+		yaw_pivot.rotation.y = lerp_angle(yaw_pivot.rotation.y, 0.0, 0.2)
+
+func _handle_look_up_down(delta: float) -> void:
+	var look_y := -Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var pitch_pivot := $Fusalage/CamYaw/CamPitch as Node3D
+	if abs(look_y) > 0.1:
+		pitch_pivot.rotation.x -= look_y * look_sensitivity
+	else:
+		pitch_pivot.rotation.x = lerp_angle(pitch_pivot.rotation.x, 0.0, 0.2)
+		
 func enter_ship() -> void:
 	is_occupied = true
 	player_ref.visible = false
@@ -203,6 +221,7 @@ func enter_ship() -> void:
 		reticle_tracking =	active_hud.get_node_or_null("Fighter Reticle tracking") as TextureRect
 		speed_progressbar = active_hud.get_node_or_null("Speed ProgressBar") as ProgressBar
 		speed_progressbar.max_value = max_speed
+		fdai_pivot = active_hud.get_node_or_null("PanelContainer/SubViewportContainer/SubViewport/ballpivot") as Node3D
 		
 		
 func exit_ship() -> void:
@@ -217,6 +236,7 @@ func exit_ship() -> void:
 	reticle_passive = null
 	reticle_active = null
 	reticles.clear()
+	fdai_pivot = null
 
 
 	# THE FIX: Tell the ship to look for the player again
