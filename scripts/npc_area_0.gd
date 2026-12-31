@@ -11,7 +11,7 @@ extends Area3D
 var fleet: Array = []
 var player: Node3D = null
 var spawn_index: int = 0
-var is_spawning: bool = false
+var continue_spawning: bool = false
 var spawn_timer: Timer
 var space_fighter_name: String = "SpaceFighter"
 
@@ -31,7 +31,7 @@ func _on_player_entered(body):
 	if body.name == space_fighter_name:
 		print("Player has entered the drone zone!!!")
 		player = body
-		is_spawning = true
+		continue_spawning = true
 		player.Targets = fleet
 		spawn_timer.start()
 		_spawn_next_drone()
@@ -39,12 +39,12 @@ func _on_player_entered(body):
 		
 
 func _spawn_next_drone():
-	if not is_spawning:
+	if not continue_spawning:
 		return
 		
 	if spawn_index >= fleet_size:
 		spawn_timer.stop()
-		is_spawning = false
+		continue_spawning = false
 		return
 
 
@@ -66,14 +66,13 @@ func _on_player_exited(body):
 	if body.name == space_fighter_name:
 		# 1. Stop the staggered spawn timer if it's still running
 		spawn_timer.stop()
-		is_spawning = false
-		spawn_index = 0
+		continue_spawning = false
 
-
-		# 2. Tell all drones to delete themselves
-		for drone in fleet:
-			if is_instance_valid(drone):
-				drone.queue_free() # Removes the drone from the game entirely
-
-		# 3. Clear the list so we don't have "ghost" references
-		fleet.clear()
+		## 2. Tell all drones to delete themselves
+		#spawn_index = 0		
+		#for drone in fleet:
+			#if is_instance_valid(drone):
+				#drone.queue_free() # Removes the drone from the game entirely
+#
+		## 3. Clear the list so we don't have "ghost" references
+		#fleet.clear()

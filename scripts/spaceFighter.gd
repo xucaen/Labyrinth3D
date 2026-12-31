@@ -14,6 +14,7 @@ extends CharacterBody3D
 var max_roll = deg_to_rad(30.0)
 var max_pitch = deg_to_rad(89.0)
 
+
 @export_group("Rotation")
 @export var turn_speed: float = 2.5
 
@@ -72,8 +73,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_handle_flight_logic(delta)
-	_handle_look_left_right(delta)
-	_handle_look_up_down(delta)
+	_handle_look_left_right()
+	_handle_look_up_down()
 	if fdai_pivot:
 		fdai_pivot.basis = global_basis
 	_check_for_exit()
@@ -171,7 +172,7 @@ func _handle_flight_logic(delta: float) -> void:
 
 
 	# =========================================================
-	# WEAPONS
+	# 5. WEAPONS
 	# =========================================================
 	time_since_last_shot += delta
 
@@ -180,6 +181,11 @@ func _handle_flight_logic(delta: float) -> void:
 		fire_weapons()
 		time_since_last_shot = 0.0
 
+	# =========================================================
+	# 6. handle snap look:
+	# =========================================================
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK):
+		snap_back()
 
 
 func _check_for_entry() -> void:
@@ -190,22 +196,26 @@ func _check_for_exit() -> void:
 	if Input.is_action_just_pressed("ui_accept"):
 		exit_ship()
 
-func _handle_look_left_right(delta: float) -> void:
+func _handle_look_left_right() -> void:
 	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var yaw_pivot := $Fusalage/CamYaw as Node3D
 	if abs(look_x) > 0.1:
 		yaw_pivot.rotation.y -= look_x * look_sensitivity
-	else:
-		yaw_pivot.rotation.y = lerp_angle(yaw_pivot.rotation.y, 0.0, 0.2)
 
-func _handle_look_up_down(delta: float) -> void:
+
+func _handle_look_up_down() -> void:
 	var look_y := -Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var pitch_pivot := $Fusalage/CamYaw/CamPitch as Node3D
 	if abs(look_y) > 0.1:
 		pitch_pivot.rotation.x -= look_y * look_sensitivity
-	else:
-		pitch_pivot.rotation.x = lerp_angle(pitch_pivot.rotation.x, 0.0, 0.2)
-		
+
+
+func snap_back() -> void:
+	var yaw_pivot := $Fusalage/CamYaw as Node3D
+	var pitch_pivot := $Fusalage/CamYaw/CamPitch as Node3D
+	yaw_pivot.rotation.y = 0.0
+	pitch_pivot.rotation.x = 0.0
+
 func enter_ship() -> void:
 	is_occupied = true
 	player_ref.visible = false

@@ -10,7 +10,7 @@ extends CharacterBody3D
 @export var MAX_ENERGY: float = 100.0
 var energy: float = 100.0
 @export var energy_increment: float = 5.0
-
+@export var Grenade_Range := 15.0
 const PROP_HUD_SCENE = preload("res://UI/PropellerpackHUD.tscn") 
 var active_hud: Control = null
 var reticle_active: TextureRect = null
@@ -210,10 +210,27 @@ func spawn_from_pool(bullet: Node3D, muzzle: Marker3D) -> void:
 	bullet.visible = true
 	bullet.set_process(true)
 	if bullet.has_method("reset_bullet"):
-		bullet.reset_bullet()
+		bullet.reset_bullet(_reticle_target())
 
 func trigger_overheat() -> void:
 	is_overheated = true
 	await get_tree().create_timer(overheat_time).timeout
 	is_overheated = false
 	
+	
+func _reticle_target() -> Vector3:
+	var screen_pos := get_viewport().get_visible_rect().size / 2.0
+	if is_instance_valid(reticle_active):
+		screen_pos = reticle_active.get_global_rect().get_center()
+
+	var from := propellerPack_camera.project_ray_origin(screen_pos)
+	var to := from + propellerPack_camera.project_ray_normal(screen_pos) * Grenade_Range
+
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	var ignore: Array[RID] = [get_rid()]
+	for b in bullet_pool:
+		ignore.append(b.get_rid())
+	query.exclude = ignore
+
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position if hit else to	

@@ -19,3 +19,6 @@ mesh = SubResource("CapsuleMesh_s1iy7")
 light_color = Color(0.9905583, 1, 0.75342906, 1)
 omni_attenuation = 2.0
 script = ExtResource("1_mapl8")
+base_energy = 2.0
+flicker_speed = 10.0
+flicker_depth = 0.6

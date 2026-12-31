@@ -54,10 +54,12 @@ func get_next_level_path() -> String:
 	
 	if next_node:
 		current_level_id = next_id
+		HUD.set_message("🔎 Next maze found: " + next_section_name)
 		print("Next maze found: ", next_section_name)
 	else:
 		current_level_id = 0
 		print("No more mazes. Returning to MazeSection_0")
+		HUD.set_message("⬅️ No more mazes. Returning to MazeSection_0")
 	
 	return "MazeSection_" + str(current_level_id)			
 

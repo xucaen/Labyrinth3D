@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://6l4cgiiqx8kh" path="res://scripts/grenade_1.gd" id="1_fra1b"]
 [ext_resource type="Texture2D" uid="uid://cfqj0xr6t6x3l" path="res://assets/images/grenade_1.png" id="1_kw0o8"]
-[ext_resource type="AudioStream" uid="uid://cvn34u3a641h3" path="res://sounds/grenade_explosion_1.wav" id="3_ns15l"]
+[ext_resource type="AudioStream" uid="uid://cub1qt42nwvn5" path="res://sounds/grenade_explosion_2.wav" id="3_ns15l"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fra1b"]
 albedo_texture = ExtResource("1_kw0o8")

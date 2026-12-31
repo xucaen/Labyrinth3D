@@ -27,6 +27,8 @@ func _process(delta: float) -> void:
 		
 
 func _on_body_entered(body: Node):
+	if not visible:
+		return  # parked bullets can't hit anything
 	# Standard cleanup on hit
 	if body.has_method("take_damage"):
 		print("  HIT: damaging ", body.name);
