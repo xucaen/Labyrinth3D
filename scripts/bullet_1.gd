@@ -38,6 +38,6 @@ func _on_body_entered(body: Node):
 		despawn()
 
 func despawn():
-	print(name, " fired from ", start_position, " ended at ", global_position)
+	#print(name, " fired from ", start_position, " ended at ", global_position)
 	visible = false
 	set_process(false) # This "frees" it up for the ship's list check

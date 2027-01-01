@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://cc1l6w2rf2wo4"]
+
+[ext_resource type="Script" uid="uid://l7diylwjukgt" path="res://scripts/spelunking_drone_1.gd" id="1_p0r03"]
+[ext_resource type="Texture2D" uid="uid://b042wsk3ll2v5" path="res://assets/images/smiley.png" id="1_ytjq8"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_efidf"]
+margin = 0.0
+radius = 0.795
+
+[sub_resource type="SphereMesh" id="SphereMesh_6hycb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halqj"]
+albedo_texture = ExtResource("1_ytjq8")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uce2r"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_0rp3p"]
+material = SubResource("StandardMaterial3D_uce2r")
+radius = 0.05
+height = 0.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_grk3y"]
+radius = 0.25
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1k1f0"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5bup4"]
+albedo_color = Color(0.029506557, 0.029506557, 0.029506557, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wfu0q"]
+size = Vector3(0.3, 0.3, 0.5)
+
+[node name="SpelunkingDrone1" type="CharacterBody3D" unique_id=1397923740]
+script = ExtResource("1_p0r03")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=939158336]
+shape = SubResource("SphereShape3D_efidf")
+
+[node name="Body_MeshInstance3D" type="MeshInstance3D" parent="." unique_id=940987577]
+mesh = SubResource("SphereMesh_6hycb")
+surface_material_override/0 = SubResource("StandardMaterial3D_halqj")
+
+[node name="EYES" type="Node3D" parent="Body_MeshInstance3D" unique_id=519474921]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Body_MeshInstance3D/EYES" unique_id=787319093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33091548, 0.3050011, -0.22500259)
+mesh = SubResource("SphereMesh_0rp3p")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Body_MeshInstance3D/EYES" unique_id=1700016566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3287128, 0.3050011, -0.22500259)
+mesh = SubResource("SphereMesh_0rp3p")
+
+[node name="Turrets" type="Node3D" parent="Body_MeshInstance3D" unique_id=217407168]
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, 0.99999994, 0, -0.99999994, -4.3711385e-08, 0, 0, 0)
+
+[node name="BALLJOINT" type="MeshInstance3D" parent="Body_MeshInstance3D/Turrets" unique_id=305017566]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0.56081665, 0, 0)
+mesh = SubResource("SphereMesh_grk3y")
+
+[node name="CANNON" type="MeshInstance3D" parent="Body_MeshInstance3D/Turrets/BALLJOINT" unique_id=1717304622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26188564, 1.1447385e-08)
+mesh = SubResource("CylinderMesh_1k1f0")
+surface_material_override/0 = SubResource("StandardMaterial3D_5bup4")
+
+[node name="BulletSpawn" type="Marker3D" parent="Body_MeshInstance3D/Turrets/BALLJOINT/CANNON" unique_id=36994408]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, -3.5527137e-15, 0, 3.5527137e-15, 0.99999976, 0, 0.33811435, -1.14473835e-08)
+
+[node name="BALLJOINT2" type="MeshInstance3D" parent="Body_MeshInstance3D/Turrets" unique_id=177016246]
+transform = Transform3D(1, 0, 0, 0, 0.9999998, -3.5527137e-15, 0, 3.5527137e-15, 0.9999998, -0.54844236, 0, 0)
+mesh = SubResource("SphereMesh_grk3y")
+
+[node name="CANNON" type="MeshInstance3D" parent="Body_MeshInstance3D/Turrets/BALLJOINT2" unique_id=1406218706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26188564, 1.1447385e-08)
+mesh = SubResource("CylinderMesh_1k1f0")
+surface_material_override/0 = SubResource("StandardMaterial3D_5bup4")
+
+[node name="BulletSpawn" type="Marker3D" parent="Body_MeshInstance3D/Turrets/BALLJOINT2/CANNON" unique_id=1887457731]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, -3.5527137e-15, 0, 3.5527137e-15, 0.99999976, 0, 0.33811435, -1.14473835e-08)
+
+[node name="FEET" type="Node3D" parent="Body_MeshInstance3D" unique_id=1878848508]
+
+[node name="RightFoot" type="MeshInstance3D" parent="Body_MeshInstance3D/FEET" unique_id=463806956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.314129, -0.3954866, 0.015801638)
+mesh = SubResource("PrismMesh_wfu0q")
+
+[node name="LeftFoot" type="MeshInstance3D" parent="Body_MeshInstance3D/FEET" unique_id=856270015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3211714, -0.3954866, 0.015801638)
+mesh = SubResource("PrismMesh_wfu0q")
+
+[node name="RayCast3D" type="RayCast3D" parent="." unique_id=740734868]

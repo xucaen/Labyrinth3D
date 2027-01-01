@@ -18,7 +18,8 @@ func spawn_at_markers():
 		"Player": "PlayerSpawn",
 		"Cycle": "CycleSpawn",
 		"SpaceFighter": "SpaceFighterSpawn",
-		"PropellerPack": "PropPackSpawn"
+		"PropellerPack": "PropPackSpawn",
+		"SpelunkDrone": "SpellySpawn"
 	}
 
 	for entity_name in spawn_map:

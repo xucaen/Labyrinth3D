@@ -45,7 +45,7 @@ func _generate(value: bool) -> void:
 	# Ambient
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.1, 0.15, 0.2)
-	env.ambient_light_energy = 0.3
+	env.ambient_light_energy = 0.7
 
 	# Fog
 	env.volumetric_fog_enabled = true

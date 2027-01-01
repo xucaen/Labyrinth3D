@@ -1,35 +1,44 @@
 extends CharacterBody3D
 
-@export var speed: float = 10.0
+# --- Movement & Flight ---
+@export var max_horizontal_flight: float = 4.0
+@export var max_vertical_fall: float = 14.0
+@export var max_vertical_flight: float = 6.0
 @export var look_sensitivity: float = 0.05
 @export var jump_velocity: float = 4.5
-@export var jetpack_thrust: float = 15.0
-@export var max_fall_speed: float = 12.0
-@export var max_flight_speed: float = 6.0
+@export var jetpack_thrust: float = 22.0
 @export var gravity: float = 9.8
+
+# --- Energy ---
 @export var MAX_ENERGY: float = 100.0
-var energy: float = 100.0
 @export var energy_increment: float = 5.0
+@export var energy_drain_rate: float = 15.0
+var energy: float = 100.0
+
+# --- Weapons & Projectile Pool ---
 @export var Grenade_Range := 15.0
-const PROP_HUD_SCENE = preload("res://UI/PropellerpackHUD.tscn") 
-var active_hud: Control = null
-var reticle_active: TextureRect = null
+@export var overheat_time: float = 2.0
+const BULLET_SCENE = preload("res://assets/Grenade_1.tscn")
 const POOL_SIZE = 6 # Total bullets available
 var fire_cooldown: float = 0.5 # Seconds between large caliber shots
 var time_since_last_shot: float = 0.0
 var bullet_pool: Array[Node3D] = []
 var pool_index: int = 0
-@export var overheat_time: float = 2.0
-
-var is_occupied: bool = false
 var is_overheated: bool = false
+
+# --- HUD & UI ---
+const PROP_HUD_SCENE = preload("res://UI/PropellerpackHUD.tscn")
+var active_hud: Control = null
+var reticle_active: TextureRect = null
+
+# --- Occupancy & Player State ---
+var is_occupied: bool = false
 var player_ref: CharacterBody3D = null
 var can_enter: bool = false
 
+# --- Node References ---
 @onready var propellerPack_camera: Camera3D = $wearablePack/Camera3D
 @onready var muzzle_r: Marker3D = $wearablePack/gunnode/gunMesh/gunMark
-const BULLET_SCENE = preload("res://assets/Grenade_1.tscn")
-
 
 func _ready() -> void:
 	# Hide the radar blips (layer 20) from this camera
@@ -47,8 +56,8 @@ func _physics_process(delta: float) -> void:
 	if not is_occupied:
 		_check_for_entry()
 		# Zero out horizontal velocity when empty so it doesn't slide forever
-		velocity.x = move_toward(velocity.x, 0, speed)
-		velocity.z = move_toward(velocity.z, 0, speed)
+		velocity.x = move_toward(velocity.x, 0, max_horizontal_flight)
+		velocity.z = move_toward(velocity.z, 0, max_horizontal_flight)
 	else:
 		_handle_movement(delta)
 		_handle_weapon(delta)
@@ -61,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	
 	# 3. TERMINAL VELOCITY CLAMP
-	velocity.y = clamp(velocity.y, -max_fall_speed, max_flight_speed)
+	velocity.y = clamp(velocity.y, -max_vertical_fall, max_vertical_flight)
 
 	# 4. FINAL EXECUTION
 	move_and_slide()
@@ -93,10 +102,9 @@ func _handle_movement(delta: float) -> void:
 	else:
 		if is_trigger_pressed:
 			if energy > 0.0:
-				if velocity.y < 0.0:
-					velocity.y = jetpack_thrust * 0.5
+				
 				velocity.y += jetpack_thrust * delta
-				energy = max(energy - 25.0 * delta, 0.0)
+				energy = max(energy - energy_drain_rate * delta, 0.0)
 				motor.rotation.y += jetpack_thrust * delta
 		else:
 			motor.rotation.y -= jetpack_thrust * delta
@@ -109,11 +117,11 @@ func _handle_movement(delta: float) -> void:
 	# HORIZONTAL MOVEMENT
 	var move_dir = (global_transform.basis * Vector3(input_vector.x, 0, input_vector.z)).normalized()
 	if input_vector.length() > 0.1:
-		velocity.x = move_dir.x * speed
-		velocity.z = move_dir.z * speed
+		velocity.x = move_dir.x * max_horizontal_flight
+		velocity.z = move_dir.z * max_horizontal_flight
 	else:
-		velocity.x = move_toward(velocity.x, 0, speed)
-		velocity.z = move_toward(velocity.z, 0, speed)
+		velocity.x = move_toward(velocity.x, 0, max_horizontal_flight)
+		velocity.z = move_toward(velocity.z, 0, max_horizontal_flight)
 		
 
 
@@ -207,6 +215,7 @@ func attempt_shot(muzzle: Marker3D) -> bool:
 
 func spawn_from_pool(bullet: Node3D, muzzle: Marker3D) -> void:
 	bullet.global_transform = muzzle.global_transform
+	bullet.add_collision_exception_with(self)
 	bullet.visible = true
 	bullet.set_process(true)
 	if bullet.has_method("reset_bullet"):

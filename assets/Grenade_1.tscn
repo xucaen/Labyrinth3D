@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://6l4cgiiqx8kh" path="res://scripts/grenade_1.gd" id="1_fra1b"]
 [ext_resource type="Texture2D" uid="uid://cfqj0xr6t6x3l" path="res://assets/images/grenade_1.png" id="1_kw0o8"]
 [ext_resource type="AudioStream" uid="uid://cub1qt42nwvn5" path="res://sounds/grenade_explosion_2.wav" id="3_ns15l"]
+[ext_resource type="AudioStream" uid="uid://ioi4sa67xqqb" path="res://sounds/Grenade_impact_1.wav" id="4_ltwtd"]
+[ext_resource type="AudioStream" uid="uid://m2ekv6s45tne" path="res://sounds/grenade_rolling_1.wav" id="5_fedky"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fra1b"]
 albedo_texture = ExtResource("1_kw0o8")
@@ -17,6 +19,8 @@ radius = 0.15
 height = 0.5
 
 [node name="Grenade1" type="RigidBody3D" unique_id=1193881762]
+contact_monitor = true
+max_contacts_reported = 4
 script = ExtResource("1_fra1b")
 
 [node name="grenademesh" type="MeshInstance3D" parent="." unique_id=2001728785]
@@ -25,6 +29,12 @@ mesh = SubResource("CapsuleMesh_kw0o8")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1461372331]
 shape = SubResource("CapsuleShape3D_y6h5x")
 
-[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1657250830]
+[node name="ExplosionAudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1657250830]
 stream = ExtResource("3_ns15l")
 unit_size = 3.96
+
+[node name="ImpactAudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1502825595]
+stream = ExtResource("4_ltwtd")
+
+[node name="MovementAudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=675038802]
+stream = ExtResource("5_fedky")
